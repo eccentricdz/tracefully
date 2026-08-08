@@ -1,11 +1,9 @@
 import type { RunNode, RunTreeNode, VisibleRow } from "../types";
 
-// Raw timestamp strings, not parsed Dates. Every one is the same fixed-width
-// format, so lexicographic order is chronological with all six fractional digits
-// intact, where Date holds milliseconds and manufactures ties between siblings
-// dispatched inside the same millisecond by a parallel fan-out. The id tiebreak
-// keeps order deterministic regardless — the reason production LangSmith embeds a
-// uuid in every `dotted_order` segment.
+// Compares raw timestamps, not Dates: the fixed-width format makes lexicographic
+// order chronological and keeps the microseconds Date truncates, which would
+// collapse a parallel fan-out into ties. The id settles what remains, as
+// LangSmith's own `dotted_order` pairs a uuid with every timestamp.
 export function compareRuns(a: RunNode, b: RunNode): number {
   if (a.start_time !== b.start_time)
     return a.start_time < b.start_time ? -1 : 1;

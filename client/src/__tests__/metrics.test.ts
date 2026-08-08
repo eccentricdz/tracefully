@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { traceTree } from "../../../server/src/data/traceTree";
 import {
   clockTime,
   effectiveStatus,
@@ -12,34 +11,15 @@ import {
   runDuration,
   timeEnvelope,
 } from "../lib/metrics";
-import type { RunNode } from "../types";
+import { real, run } from "./fixtures";
 
-const real: RunNode[] = traceTree;
 const root = real.find((r) => r.parent_run_id === null)!;
 
-function run(partial: Partial<RunNode> & Pick<RunNode, "id">): RunNode {
-  return {
-    name: "run",
-    run_type: "chain",
-    start_time: "2025-06-26T14:47:39.164120",
-    end_time: "2025-06-26T14:47:39.264120",
-    error: null,
-    parent_run_id: null,
-    trace_id: "trace",
-    parent_run_ids: [],
-    total_tokens: 0,
-    total_cost: null,
-    status: "success",
-    ...partial,
-  };
-}
-
 describe("timeEnvelope", () => {
-  // The root reports a 6.29s window, but all five of its children start before
-  // it and `respond` ends 1.07ms after it. Its start and end are byte-identical
-  // to the final ChatOpenAI run — the only exact collision in the trace — so the
-  // window was copied from that leaf. Deriving the envelope from the root would
-  // produce negative offsets and bars running off the left edge of the gutter.
+  // The root reports a 6.29s window, but all five of its children start before it
+  // and `respond` ends after it. Its start and end are byte-identical to the final
+  // ChatOpenAI run, the only exact collision in the trace, so the window was
+  // copied from that leaf. Trusting it would give children negative offsets.
   it("spans every run rather than trusting the root's window", () => {
     const envelope = timeEnvelope(real);
     const rootWindow =
@@ -85,11 +65,7 @@ describe("rollup", () => {
   });
 
   it("keeps cost null rather than zero when nothing reports a cost", () => {
-    const totals = rollup([
-      run({ id: "a", run_type: "llm", total_cost: null }),
-    ]);
-
-    expect(totals.cost).toBeNull();
+    expect(rollup([run({ id: "a", run_type: "llm" })]).cost).toBeNull();
   });
 
   it("sums cost only across runs that report one", () => {
@@ -112,9 +88,9 @@ describe("runDuration and effectiveStatus", () => {
   });
 
   it("reports an error whenever one is recorded, whatever the status says", () => {
-    expect(
-      effectiveStatus(run({ id: "a", error: "boom", status: "success" })),
-    ).toBe("error");
+    const claimsSuccess = run({ id: "a", error: "boom", status: "success" });
+
+    expect(effectiveStatus(claimsSuccess)).toBe("error");
     expect(effectiveStatus(run({ id: "b", status: "error" }))).toBe("error");
   });
 
@@ -143,9 +119,8 @@ describe("formatters", () => {
     expect(formatDuration(14802)).toBe("14.80s");
   });
 
-  // Money and time are grouped and bounded to two decimals at scale rather than
-  // padded to the six a single model call needs, so a long trace or a whole-run
-  // total stays scannable.
+  // Large values are grouped and held to two decimals rather than padded to the
+  // six a single model call needs, so a long trace stays scannable.
   it("keeps large magnitudes readable instead of padding fractions", () => {
     expect(formatCost(1234.5)).toBe("$1,234.50");
     expect(formatDuration(1234567)).toBe("1,234.57s");

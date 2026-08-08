@@ -1,27 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { traceTree } from "../../../server/src/data/traceTree";
 import { buildTree, collapsibleIds, flattenVisible } from "../lib/tree";
 import type { RunNode } from "../types";
+import { real, run } from "./fixtures";
 
-const real: RunNode[] = traceTree;
 const NONE = new Set<string>();
-
-function run(partial: Partial<RunNode> & Pick<RunNode, "id">): RunNode {
-  return {
-    name: "run",
-    run_type: "chain",
-    start_time: "2025-06-26T14:47:39.164120",
-    end_time: "2025-06-26T14:47:39.264120",
-    error: null,
-    parent_run_id: null,
-    trace_id: "trace",
-    parent_run_ids: [],
-    total_tokens: 0,
-    total_cost: null,
-    status: "success",
-    ...partial,
-  };
-}
+const realRoots = buildTree(real);
 
 describe("buildTree", () => {
   it("assembles the hierarchy from unordered input", () => {
@@ -30,20 +13,20 @@ describe("buildTree", () => {
       run({ id: "root" }),
       run({ id: "child", parent_run_id: "root" }),
     ]);
+    const child = roots[0].children[0];
 
     expect(roots).toHaveLength(1);
     expect(roots[0].run.id).toBe("root");
     expect(roots[0].depth).toBe(0);
-    expect(roots[0].children[0].run.id).toBe("child");
-    expect(roots[0].children[0].depth).toBe(1);
-    expect(roots[0].children[0].children[0].run.id).toBe("grandchild");
-    expect(roots[0].children[0].children[0].depth).toBe(2);
+    expect(child.run.id).toBe("child");
+    expect(child.depth).toBe(1);
+    expect(child.children[0].run.id).toBe("grandchild");
+    expect(child.children[0].depth).toBe(2);
   });
 
   // The load-bearing test. These two timestamps are 353 microseconds apart and
-  // land in the same millisecond, so Date.parse() makes them equal. Fed in
-  // reverse, a Date-based comparator returns 0 and a stable sort preserves the
-  // wrong order. Comparing the raw strings keeps all six fractional digits.
+  // land in the same millisecond, so Date.parse makes them equal: fed in reverse,
+  // a Date comparator returns 0 and a stable sort preserves the wrong order.
   it("orders sub-millisecond siblings correctly", () => {
     const roots = buildTree([
       run({ id: "root" }),
@@ -59,10 +42,7 @@ describe("buildTree", () => {
       }),
     ]);
 
-    expect(roots[0].children.map((c) => c.run.id)).toEqual([
-      "earlier",
-      "later",
-    ]);
+    expect(roots[0].children.map((c) => c.run.id)).toEqual(["earlier", "later"]);
   });
 
   it("breaks ties on id so ordering never depends on timestamp uniqueness", () => {
@@ -83,8 +63,7 @@ describe("buildTree", () => {
   });
 
   it("keeps repeated names distinct because identity is the id", () => {
-    const roots = buildTree(real);
-    const rows = flattenVisible(roots, NONE);
+    const rows = flattenVisible(realRoots, NONE);
     const retrievers = rows.filter(
       (r) => r.run.name === "VectorStoreRetriever",
     );
@@ -96,27 +75,25 @@ describe("buildTree", () => {
 
 describe("buildTree against the real trace", () => {
   it("finds exactly one root and six levels", () => {
-    const roots = buildTree(real);
-    const rows = flattenVisible(roots, NONE);
+    const rows = flattenVisible(realRoots, NONE);
 
-    expect(roots).toHaveLength(1);
-    expect(roots[0].run.name).toBe("RetrievalGraph");
+    expect(realRoots).toHaveLength(1);
+    expect(realRoots[0].run.name).toBe("RetrievalGraph");
     expect(rows).toHaveLength(49);
     expect(Math.max(...rows.map((r) => r.depth))).toBe(5);
   });
 
   it("orders every sibling group by raw start_time string", () => {
-    const roots = buildTree(real);
-    const check = (nodes: typeof roots): void => {
+    const check = (nodes: typeof realRoots): void => {
       const times = nodes.map((n) => n.run.start_time);
       expect([...times].sort()).toEqual(times);
       nodes.forEach((n) => check(n.children));
     };
-    check(roots);
+    check(realRoots);
   });
 
-  // Documents the hazard rather than merely avoiding it: the fixture really does
-  // contain sibling groups that Date parsing would collapse into ties.
+  // Documents the hazard rather than merely avoiding it: the trace really does
+  // contain sibling groups that Date parsing collapses into ties.
   it("contains exactly two sibling groups that Date parsing would collapse", () => {
     const groups = new Map<string, RunNode[]>();
     for (const r of real) {
@@ -135,8 +112,7 @@ describe("buildTree against the real trace", () => {
 
 describe("flattenVisible", () => {
   it("hides descendants of a collapsed node", () => {
-    const roots = buildTree(real);
-    const rows = flattenVisible(roots, new Set([roots[0].run.id]));
+    const rows = flattenVisible(realRoots, new Set([realRoots[0].run.id]));
 
     expect(rows).toHaveLength(1);
     expect(rows[0].isCollapsed).toBe(true);
@@ -144,20 +120,18 @@ describe("flattenVisible", () => {
   });
 
   it("flags context-only rows so a real match is never mistaken for a breadcrumb", () => {
-    const roots = buildTree(real);
-    const rootId = roots[0].run.id;
-    const rows = flattenVisible(roots, NONE, new Set([rootId]));
+    const rootId = realRoots[0].run.id;
+    const rows = flattenVisible(realRoots, NONE, new Set([rootId]));
 
     expect(rows.find((r) => r.run.id === rootId)?.isContextOnly).toBe(true);
     expect(rows.filter((r) => r.isContextOnly)).toHaveLength(1);
   });
 
   it("reports only nodes that actually have children as collapsible", () => {
-    const roots = buildTree(real);
-    const ids = collapsibleIds(roots);
+    const ids = collapsibleIds(realRoots);
 
-    expect(ids).toContain(roots[0].run.id);
+    expect(ids).toContain(realRoots[0].run.id);
     expect(ids.length).toBeLessThan(49);
-    expect(flattenVisible(roots, new Set(ids))).toHaveLength(1);
+    expect(flattenVisible(realRoots, new Set(ids))).toHaveLength(1);
   });
 });

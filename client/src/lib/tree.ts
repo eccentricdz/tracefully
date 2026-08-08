@@ -1,15 +1,11 @@
 import type { RunNode, RunTreeNode, VisibleRow } from "../types";
 
-/**
- * Siblings are ordered by comparing raw timestamp strings, not parsed Dates.
- * Every timestamp is the same fixed-width `YYYY-MM-DDTHH:MM:SS.ffffff`, so
- * lexicographic order is chronological order with all six fractional digits
- * intact. `Date` holds milliseconds only, so it discards the last three digits
- * and manufactures ties between siblings that started inside the same
- * millisecond — routine in a parallel fan-out. The id tiebreak keeps ordering
- * deterministic even if two runs ever share a timestamp — the same reason
- * production LangSmith embeds a uuid in every `dotted_order` segment.
- */
+// Raw timestamp strings, not parsed Dates. Every one is the same fixed-width
+// format, so lexicographic order is chronological with all six fractional digits
+// intact, where Date holds milliseconds and manufactures ties between siblings
+// dispatched inside the same millisecond by a parallel fan-out. The id tiebreak
+// keeps order deterministic regardless — the reason production LangSmith embeds a
+// uuid in every `dotted_order` segment.
 export function compareRuns(a: RunNode, b: RunNode): number {
   if (a.start_time !== b.start_time)
     return a.start_time < b.start_time ? -1 : 1;
@@ -44,11 +40,9 @@ export function buildTree(runs: RunNode[]): RunTreeNode[] {
   return roots;
 }
 
-/**
- * Flattens the tree to the rows actually rendered. Keeping depth, expansion and
- * filter provenance on the row means the row component needs no traversal logic
- * and ordering stays directly testable.
- */
+// Flattens the tree to the rows actually rendered. Carrying depth, expansion and
+// filter provenance on the row leaves the row component no traversal to do and
+// keeps ordering directly testable.
 export function flattenVisible(
   roots: RunTreeNode[],
   collapsedIds: ReadonlySet<string>,

@@ -1,6 +1,5 @@
-// Mirrors the server's run shape. `total_tokens` and `total_cost` are optional and
-// nullable because cost is only recorded where a model was billed — never for
-// retrievers or parsers, and for chains only when a metered call ran beneath them.
+// Mirrors the server's run shape. Tokens and cost are optional and nullable
+// because only a billed model call records them — never a retriever or parser.
 // Absent must render as "—"; coercing to 0 would assert the work was free.
 export interface RunNode {
   name: string;
@@ -51,10 +50,8 @@ export interface FilterState {
   statuses: string[];
 }
 
-/**
- * `empty` is distinct from `error` on purpose: a 404 from the run-content endpoint
- * means no payload was recorded for that run, which is the common case, not a failure.
- */
+// `empty` is distinct from `error` on purpose: a 404 from the run-content endpoint
+// means no payload was recorded, which is the common case rather than a failure.
 export type FetchState<T> =
   | { status: "loading" }
   | { status: "success"; data: T }

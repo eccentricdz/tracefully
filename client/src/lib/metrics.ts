@@ -92,12 +92,10 @@ export function rollup(runs: RunNode[]): TraceRollup {
   };
 }
 
-// Built once, because each of these runs on every visible row, and delegated to
-// Intl so grouping, the currency symbol and percent scaling are not hand-rolled.
-// Cost spans two decimals to six: the floor a dollar reads at, the ceiling a
-// single model call needs. Intl.DurationFormat cannot stand in for formatDuration
-// below: it renders a duration as a list of units, "14s 802ms", never as one
-// figure scaled to a chosen unit, which is what a dense column of rows needs.
+// Built once because each runs on every visible row; Intl carries the grouping,
+// currency symbol and percent scaling. Cost spans two decimals to six: the floor
+// a dollar reads at, the ceiling one model call needs. Intl.DurationFormat is no
+// help — it renders a unit list, "14s 802ms", never one scaled figure.
 const nf = (options: Intl.NumberFormatOptions) =>
   new Intl.NumberFormat("en-US", options);
 const integerFormat = nf({ maximumFractionDigits: 0 });

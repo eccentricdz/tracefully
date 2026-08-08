@@ -1,0 +1,79 @@
+import { cn } from "../../lib/cn";
+import {
+  formatCost,
+  formatDuration,
+  formatTokens,
+  runDuration,
+  type TimeEnvelope,
+} from "../../lib/metrics";
+import type { VisibleRow } from "../../types";
+import { RunTypeBadge, StatusDot } from "./RunTypeBadge";
+
+interface TreeNodeProps {
+  row: VisibleRow;
+  envelope: TimeEnvelope;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+}
+
+// Renders a row that was already resolved: filtering, ordering, depth and
+// expansion are decided upstream, so nothing here traverses the tree.
+export function TreeNode({
+  row,
+  isSelected,
+  onSelect,
+  onToggle,
+}: TreeNodeProps) {
+  const { run, depth, hasChildren, isCollapsed, isContextOnly } = row;
+
+  return (
+    <div
+      role="treeitem"
+      aria-level={depth + 1}
+      aria-selected={isSelected}
+      aria-expanded={hasChildren ? !isCollapsed : undefined}
+      className={cn(
+        "tv-grid tv-row",
+        isSelected && "tv-row-selected",
+        isContextOnly && "tv-row-context",
+      )}
+    >
+      <div className="tv-name-cell">
+        {/* One hairline guide per level, so nesting reads as a rule. */}
+        {Array.from({ length: depth }, (_, level) => (
+          <span key={level} className="tv-indent" aria-hidden="true" />
+        ))}
+
+        {hasChildren ? (
+          <button
+            type="button"
+            className="tv-toggle"
+            onClick={() => onToggle(run.id)}
+            aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${run.name}`}
+          >
+            {isCollapsed ? "▸" : "▾"}
+          </button>
+        ) : (
+          // Holds the toggle's width so leaf names stay on the depth grid.
+          <span className="tv-toggle" aria-hidden="true" />
+        )}
+
+        <button
+          type="button"
+          className="tv-name"
+          onClick={() => onSelect(run.id)}
+        >
+          <StatusDot run={run} />
+          <span className="tv-name-text font-mono text-xs">{run.name}</span>
+          <RunTypeBadge runType={run.run_type} isSelected={isSelected} />
+        </button>
+      </div>
+
+      <div className="tv-num font-mono">{formatDuration(runDuration(run))}</div>
+      <div className="tv-num font-mono">{formatTokens(run.total_tokens)}</div>
+      <div className="tv-num font-mono">{formatCost(run.total_cost)}</div>
+      <div className="tv-gutter" />
+    </div>
+  );
+}

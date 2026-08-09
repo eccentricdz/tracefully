@@ -12,9 +12,11 @@ import type { RunNode } from "../../types";
 export function TimingBar({
   run,
   envelope,
+  depth,
 }: {
   run: RunNode;
   envelope: TimeEnvelope;
+  depth: number;
 }) {
   const total = envelope.durationMs || 1;
   const startMs = parseTimestamp(run.start_time);
@@ -23,6 +25,8 @@ export function TimingBar({
 
   const left = ((startMs - envelope.startMs) / total) * 100;
   const width = (Math.max(endMs - startMs, 0) / total) * 100;
+  // Parents wash out; leaves stay solid — depth cue without a fifth hue.
+  const alphaPct = Math.round(Math.max(0.48, 0.88 - depth * 0.08) * 100);
 
   const title = [
     formatDuration(endMs - startMs),
@@ -39,6 +43,7 @@ export function TimingBar({
           left: `${left}%`,
           width: `${width}%`,
           ["--bar" as string]: `var(--type-${run.run_type}, var(--ink-muted))`,
+          ["--bar-alpha" as string]: `${alphaPct}%`,
         }}
       />
     </div>

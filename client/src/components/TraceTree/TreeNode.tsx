@@ -87,7 +87,7 @@ export function TreeNode({
       <div className="tv-num font-mono">{formatDuration(runDuration(run))}</div>
       <div className="tv-num font-mono">{formatTokens(run.total_tokens)}</div>
       <div className="tv-num font-mono">{formatCost(run.total_cost)}</div>
-      <TimingBar run={run} envelope={envelope} />
+      <TimingBar run={run} envelope={envelope} depth={depth} />
     </div>
   );
 }

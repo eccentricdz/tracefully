@@ -222,7 +222,7 @@
   height: 14px;
   min-width: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--bar) 78%, transparent);
+  background: color-mix(in srgb, var(--bar) var(--bar-alpha, 78%), transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar) 40%, var(--ink));
 }
 .tv-bar-pending {

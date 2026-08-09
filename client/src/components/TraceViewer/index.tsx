@@ -98,7 +98,7 @@ export function TraceViewer() {
           />
 
           {rows.length === 0 ? (
-            <div className="border border-rule p-6 font-sans text-sm">
+            <div className="mr-4 border border-rule p-6 font-sans text-sm">
               <p className="mb-3 text-ink-muted">
                 No runs match these filters.
               </p>

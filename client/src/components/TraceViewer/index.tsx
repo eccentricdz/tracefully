@@ -12,6 +12,7 @@ import { timeEnvelope } from "../../lib/metrics";
 import type { FilterState, RunNode } from "../../types";
 import { FilterBar } from "../FilterBar";
 import { RunDetailsPanel } from "../RunDetailsPanel";
+import { TraceSummary } from "../TraceSummary";
 import { TraceTree } from "../TraceTree";
 
 const NO_RUNS: RunNode[] = [];
@@ -79,45 +80,56 @@ export function TraceViewer() {
   }
 
   return (
-    <div className="flex h-full min-h-0">
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-5">
-        <FilterBar
-          runs={runs}
-          filters={filters}
-          onChange={setFilters}
-          onClear={clearFilters}
-          matchCount={filtered.matchedIds.size}
-          isActive={active}
-          onExpandAll={() => setCollapsedIds(new Set())}
-          onCollapseAll={() => setCollapsedIds(new Set(collapsibleIds(roots)))}
-        />
-
-        {rows.length === 0 ? (
-          <div className="border border-rule p-6 font-sans text-sm">
-            <p className="mb-3 text-ink-muted">No runs match these filters.</p>
-            <button type="button" className="underline" onClick={clearFilters}>
-              Clear filters
-            </button>
-          </div>
-        ) : (
-          <TraceTree
-            rows={rows}
-            envelope={envelope}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            onToggle={toggle}
+    <div className="flex h-full min-h-0 flex-col">
+      <TraceSummary runs={runs} />
+      <div className="flex min-h-0 flex-1">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-4">
+          <FilterBar
+            runs={runs}
+            filters={filters}
+            onChange={setFilters}
+            onClear={clearFilters}
+            matchCount={filtered.matchedIds.size}
+            isActive={active}
+            onExpandAll={() => setCollapsedIds(new Set())}
+            onCollapseAll={() =>
+              setCollapsedIds(new Set(collapsibleIds(roots)))
+            }
           />
-        )}
-      </section>
 
-      <aside className="tv-pane flex w-[26rem] shrink-0 flex-col overflow-auto border-l border-rule px-6 pt-5 pb-6">
-        <p className="tv-section-label shrink-0">details</p>
-        <RunDetailsPanel
-          run={selectedRun}
-          content={content.state}
-          onRetry={content.retry}
-        />
-      </aside>
+          {rows.length === 0 ? (
+            <div className="border border-rule p-6 font-sans text-sm">
+              <p className="mb-3 text-ink-muted">
+                No runs match these filters.
+              </p>
+              <button
+                type="button"
+                className="underline"
+                onClick={clearFilters}
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <TraceTree
+              rows={rows}
+              envelope={envelope}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              onToggle={toggle}
+            />
+          )}
+        </section>
+
+        <aside className="tv-pane flex w-[26rem] shrink-0 flex-col overflow-auto border-l border-rule px-6 pt-4 pb-6">
+          <p className="tv-section-label shrink-0">details</p>
+          <RunDetailsPanel
+            run={selectedRun}
+            content={content.state}
+            onRetry={content.retry}
+          />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -53,18 +53,12 @@ export function effectiveStatus(run: RunNode): RunStatus {
 
 export interface TraceRollup {
   runCount: number;
-  llmCount: number;
   tokens: number;
   cost: number | null;
-  /** What the root claims, kept so the UI can disclose the discrepancy. */
-  reportedTokens: number | null;
-  topTokenRun: RunNode | null;
-  topTokenShare: number;
 }
 
 // Summed from the llm runs, the only ones a model bills, rather than read off the
-// root, whose reported total can undercount its own subtree. That figure is kept
-// as `reportedTokens` so the UI can disclose the gap instead of hiding it.
+// root, whose reported total can undercount its own subtree.
 export function rollup(runs: RunNode[]): TraceRollup {
   const llmRuns = runs.filter((run) => run.run_type === "llm");
   const tokens = llmRuns.reduce((sum, run) => sum + (run.total_tokens ?? 0), 0);
@@ -74,33 +68,17 @@ export function rollup(runs: RunNode[]): TraceRollup {
     ? costed.reduce((sum, run) => sum + (run.total_cost ?? 0), 0)
     : null;
 
-  const topTokenRun = llmRuns.reduce<RunNode | null>(
-    (best, run) =>
-      (run.total_tokens ?? 0) > (best?.total_tokens ?? 0) ? run : best,
-    null,
-  );
-
-  return {
-    runCount: runs.length,
-    llmCount: llmRuns.length,
-    tokens,
-    cost,
-    reportedTokens:
-      runs.find((run) => run.parent_run_id === null)?.total_tokens ?? null,
-    topTokenRun,
-    topTokenShare: tokens > 0 ? (topTokenRun?.total_tokens ?? 0) / tokens : 0,
-  };
+  return { runCount: runs.length, tokens, cost };
 }
 
-// Built once because each runs on every visible row; Intl carries the grouping,
-// currency symbol and percent scaling. Cost spans two decimals to six: the floor
+// Built once because each runs on every visible row; Intl carries the grouping
+// and the currency symbol. Cost spans two decimals to six: the floor
 // a dollar reads at, the ceiling one model call needs. Intl.DurationFormat is no
 // help — it renders a unit list, "14s 802ms", never one scaled figure.
 const nf = (options: Intl.NumberFormatOptions) =>
   new Intl.NumberFormat("en-US", options);
 const integerFormat = nf({ maximumFractionDigits: 0 });
 const secondsFormat = nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const percentFormat = nf({ style: "percent" });
 const costFormat = nf({
   style: "currency",
   currency: "USD",
@@ -126,8 +104,4 @@ export function formatCost(cost: number | null | undefined): string {
   // An explicit zero is exact, and "$0.00" would imply rounding hid something.
   if (cost === 0) return "$0";
   return costFormat.format(cost);
-}
-
-export function formatPercent(fraction: number): string {
-  return percentFormat.format(fraction);
 }

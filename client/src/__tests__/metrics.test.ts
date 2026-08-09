@@ -4,7 +4,6 @@ import {
   effectiveStatus,
   formatCost,
   formatDuration,
-  formatPercent,
   formatTokens,
   parseTimestamp,
   rollup,
@@ -50,18 +49,9 @@ describe("rollup", () => {
   it("computes tokens from the llm leaves instead of trusting the root", () => {
     const totals = rollup(real);
 
-    expect(totals.reportedTokens).toBe(12995);
+    expect(root.total_tokens).toBe(12995);
     expect(totals.tokens).toBe(13778);
-    expect(totals.llmCount).toBe(5);
     expect(totals.runCount).toBe(49);
-  });
-
-  it("identifies the run that dominates the token spend", () => {
-    const totals = rollup(real);
-
-    expect(totals.topTokenRun?.name).toBe("ChatOpenAI");
-    expect(totals.topTokenRun?.total_tokens).toBe(12995);
-    expect(formatPercent(totals.topTokenShare)).toBe("94%");
   });
 
   it("keeps cost null rather than zero when nothing reports a cost", () => {

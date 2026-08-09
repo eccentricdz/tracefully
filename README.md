@@ -99,9 +99,9 @@ front rather than left to be discovered by scrolling.
 
 ---
 
-## Things you might not notice
+## Decisions worth spelling out
 
-Most of the work here is in cases the fixture never shows you.
+Most of the work here is in cases the fixture never produces.
 
 **A 404 is an empty state, not an error.** Only three of the 49 runs have a payload; the rest
 return 404 from the content endpoint. That means *no payload was recorded*, which is a
@@ -159,9 +159,40 @@ implementation decision; the reasoning is in [`PRD.md`](./PRD.md) §4.
 | What the data says | What is actually true | Response |
 | --- | --- | --- |
 | The root run spans 6.29s | Its children start up to 8.51s **before** it, and one child ends after it. The true span is **14.80s**. The root's start and end are byte-identical to the final `ChatOpenAI` run — the only exact collision in the trace, so its window was copied from that leaf. | The time envelope is `min(start)`/`max(end)` across every run. Deriving it from the root would give children negative offsets and bars running off the left edge. |
-| The root reports 12,995 tokens | Its descendants sum to **13,778**. The root under-reports by the 783 tokens spent on planning and query generation. | Token totals are summed from the `llm` runs, the only ones a model bills, rather than read off the parent. |
+| The root reports 12,995 tokens and $0.005781 | Its descendants sum to **13,778** and **$0.006094**. Both figures are byte-identical to `respond`, the root's last child — so the root reports one branch's totals rather than all of them. See below. | Token and cost totals are summed from the `llm` runs, the only ones a model bills, rather than read off the parent. |
 | `RunContent` exists for every run | Only **3 of 49** run ids resolve; the rest 404. | A 404 is an empty state; a 5xx or a network failure is an error. See above. |
 | All 49 runs succeeded, none are pending | True of this fixture — but `end_time` is nullable and `status` admits `error` and `pending`. | Those paths are built to the type contract and verified against deliberately modified data. See below. |
+
+### The root's numbers all came from one branch
+
+The first two rows above look like two defects. They are one.
+
+The root's `start_time` and `end_time` match the final `ChatOpenAI` run exactly. Its
+`total_tokens` and `total_cost` match `respond` exactly — and `respond` is the branch that
+final `ChatOpenAI` sits in. So the root did not under-report by an arbitrary amount: it
+inherited its whole numeric identity, timestamps and totals alike, from its last child.
+
+The arithmetic confirms it. The missing 783 tokens are precisely the work outside that branch:
+`create_research_plan` at 620, plus the three `generate_queries` at 48, 57 and 58.
+
+This also bounds how far the problem spreads. Every one of the other 24 parent runs aggregates
+its subtree correctly — the root is the only one that does not.
+
+### Why the root row and the summary disagree on screen
+
+A consequence worth stating, because it looks like a bug and is not. The trace summary reports
+14.80s, 13,778 tokens and $0.006094. The root row directly beneath it reports 6.29s, 12,995
+and $0.005781. They are describing the same trace and they do not match.
+
+**Rows report what the API returned for that run; the summary reports what the runs add up
+to.** Overwriting the root's cells with the computed figures would make the screen consistent
+and would mean the viewer was displaying numbers that appear nowhere in the response — in a
+tool whose entire purpose is showing what actually happened. It would also erase the evidence:
+the disagreement between those two lines is the finding above, made visible.
+
+The honest fix is to mark the root's cells as disputed and put the computed figure on hover,
+which is what `PRD.md` §4 promises. That did not fit the line budget, so it is disclosed here
+instead and listed with the other deviations below.
 
 **On ordering.** Production LangSmith ships a `dotted_order` field that makes correct ordering
 a single lexicographic sort. This fixture omits it, so ordering is explicit: group by
@@ -257,8 +288,8 @@ documentation. **This is over that guide.** The measured figure, as net added li
 | `hooks/` — fetching, payload cache, URL state | 74 |
 | `App.tsx` — replaces more starter markup than it adds | −59 |
 | **Implementation** | **1415** |
-| Tests — three suites, 37 tests | 410 |
-| **Total** | **1825** |
+| Tests — three suites, 37 tests | 411 |
+| **Total** | **1826** |
 
 Measured with `git diff --numstat main -- client/src`. The server fixture is untouched.
 
@@ -278,7 +309,7 @@ timing gutter — and the tests last, because they are what makes the ordering c
 ## Deviations from the PRD
 
 `PRD.md` is the design as committed before implementation, and it was not edited afterwards.
-Five things diverged.
+Six things diverged.
 
 **The theme is dark; the PRD specifies a warm paper palette and lists dark mode as a
 non-goal.** This is the largest deviation. The warm ladder used tint for every distinction —
@@ -294,6 +325,12 @@ URL; only selection does, as `?run=<id>`. This was decided before the code was w
 than deleted afterwards. Linking someone to the run that failed is the workflow people
 actually have, while encoding filter lists costs comma-joined parsing and three more params
 for a link nobody sends.
+
+**Nothing in the UI marks where the computed figures disagree with the reported ones.** PRD §4
+says the UI "notes where its figure differs from the one the API reports", and it does not —
+the root row shows the API's numbers, the summary shows the computed ones, and only this
+README explains why they differ. Marking the root's three cells and putting the computed value
+on hover is the smallest honest fix, at roughly fifteen lines.
 
 **The trace summary states the totals but not the concentration.** The PRD argued for the
 summary on the grounds that one run of 49 accounts for 94% of all tokens, and that a viewer

@@ -44,8 +44,9 @@ describe("timeEnvelope", () => {
 });
 
 describe("rollup", () => {
-  // The root reports 12,995 tokens; the five llm runs sum to 13,778. The root
-  // under-reports by the 783 tokens spent on planning and query generation.
+  // The root reports its last child's subtree totals rather than its own: 12,995
+  // is exactly what `respond` reports, omitting the 783 tokens spent outside that
+  // branch. Summing the llm leaves is the only total that holds.
   it("computes tokens from the llm leaves instead of trusting the root", () => {
     const totals = rollup(real);
 

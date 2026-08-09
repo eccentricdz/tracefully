@@ -37,7 +37,7 @@
 
 .tv-grid {
   display: flex; align-items: stretch; column-gap: 0.75rem;
-  min-width: 0; padding: 0 1rem 0 0.5rem;
+  min-width: 0; padding: 0 1rem 0 0.75rem;
 }
 .tv-filter {
   display: flex; flex-direction: column; gap: 0.75rem;

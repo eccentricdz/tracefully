@@ -25,14 +25,18 @@ export function TraceTree({
   onSelect,
   onToggle,
 }: TraceTreeProps) {
+  // Header sits outside the scrollport so rows cannot paint through it —
+  // sticky + bg was still bleeding under the labels on scroll.
   return (
-    <div>
-      <div className="tv-grid sticky top-0 z-10 border-b border-rule bg-ground pb-2 font-sans text-[10px] uppercase tracking-wide text-ink-muted">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="tv-grid shrink-0 border-b border-rule pb-2 font-sans text-[10px] uppercase tracking-wide text-ink-muted">
         {COLUMNS.map((column) => (
           <div
             key={column.key}
             className={
-              column.key === "run" ? column.className : `${column.className} justify-end`
+              column.key === "run" || column.key === "timeline"
+                ? column.className
+                : `${column.className} justify-end`
             }
           >
             {column.label}
@@ -40,7 +44,11 @@ export function TraceTree({
         ))}
       </div>
 
-      <div role="tree" aria-label="Trace runs">
+      <div
+        role="tree"
+        aria-label="Trace runs"
+        className="tv-pane min-h-0 flex-1 overflow-auto pb-6"
+      >
         {rows.map((row) => (
           <TreeNode
             key={row.run.id}

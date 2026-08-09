@@ -63,8 +63,8 @@ export function TraceViewer() {
 
   return (
     <div className="flex h-full min-h-0">
-      <section className="tv-pane min-w-0 flex-1 overflow-auto">
-        <div className="mb-2 flex gap-3 font-sans text-[11px] text-ink-muted">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pl-3 pt-3">
+        <div className="mb-2 flex shrink-0 gap-3 font-sans text-[11px] text-ink-muted">
           <button
             type="button"
             className="underline"
@@ -89,7 +89,7 @@ export function TraceViewer() {
         />
       </section>
 
-      <aside className="tv-pane w-[26rem] shrink-0 overflow-auto border-l border-rule pl-6">
+      <aside className="tv-pane w-[26rem] shrink-0 overflow-auto border-l border-rule px-6 pt-3 pb-6">
         <RunDetailsPanel
           run={selectedRun}
           content={content.state}

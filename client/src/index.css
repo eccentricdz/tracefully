@@ -130,15 +130,19 @@
   background: var(--type-retriever);
 }
 
-/* Bars are scaled against the whole-trace envelope, so position is meaningful. */
+/* Flex grow only — height/centering are row concerns so the header label
+   can share a baseline with the metric columns. */
 .tv-gutter {
   position: relative;
+  display: flex;
   flex: 1 1 5rem;
-  align-self: center;
+  align-items: center;
   min-width: 5rem;
+}
+.tv-row .tv-gutter {
+  align-self: center;
   height: var(--row-height);
 }
-/* Baseline only on data rows — the header reuses .tv-gutter for column width. */
 .tv-row .tv-gutter::before {
   content: "";
   position: absolute;
@@ -162,9 +166,9 @@
   );
 }
 
-/* Pane scroll: inset for overlay scrollbars; bottom air so the last row clears. */
+/* Scrollport chrome only — padding belongs on the pane, not here, so the
+   bar can sit flush against a pane edge (the tree/details divider). */
 .tv-pane {
-  padding: 0.75rem 0.75rem 1.5rem;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--rule) transparent;

@@ -9,7 +9,7 @@ export function JsonView({ value }: { value: unknown }) {
 
   return (
     <div>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-words border border-rule bg-tint/40 p-3 font-mono text-[11px] leading-relaxed">
+      <pre className="tv-json">
         {expanded || !isLong ? text : `${text.slice(0, CLAMP)}…`}
       </pre>
       {isLong && (

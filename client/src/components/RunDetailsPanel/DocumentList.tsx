@@ -37,7 +37,7 @@ function Document({ document, index }: { document: unknown; index: number }) {
     typeof document.page_content === "string" ? document.page_content : "";
 
   return (
-    <div className="border-l-2 border-rule pl-3">
+    <div className="tv-doc">
       <p className="font-sans text-xs">{title}</p>
       {source && (
         <a

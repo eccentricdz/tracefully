@@ -1,10 +1,10 @@
-import { DocumentList } from "./DocumentList";
-import { JsonView } from "./JsonView";
 import {
-  MessageList,
   normalizeGenerations,
   normalizeMessages,
-} from "./MessageList";
+} from "../../lib/normalizeMessages";
+import { DocumentList } from "./DocumentList";
+import { JsonView } from "./JsonView";
+import { MessageList } from "./MessageList";
 
 /**
  * There is no single payload schema, so run type decides which keys lead and in
@@ -59,14 +59,14 @@ export function InputsOutputs({
 
   return (
     <section>
-      <h3 className="tv-label mb-2 border-b border-rule pb-1">{label}</h3>
+      <h3 className="tv-io-label">{label}</h3>
       {keys.length === 0 ? (
         <p className="text-xs text-ink-muted">Empty.</p>
       ) : (
         <div className="space-y-4">
           {keys.map((key) => (
             <div key={key}>
-              <p className="mb-1 font-mono text-[10px] text-ink-muted">{key}</p>
+              <p className="tv-io-key">{key}</p>
               <Section name={key} value={payload[key]} />
             </div>
           ))}

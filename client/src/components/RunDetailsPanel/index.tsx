@@ -26,7 +26,7 @@ export function RunDetailsPanel({
 
   if (!run || !content) {
     return (
-      <div className="border border-rule p-6">
+      <div className="tv-details p-6">
         <p className="font-sans text-sm text-ink-muted">
           Select a run to read its inputs and outputs.
         </p>
@@ -35,11 +35,16 @@ export function RunDetailsPanel({
   }
 
   return (
-    <div className="border border-rule">
-      <header className="border-b border-rule p-4">
-        <p className="break-words font-mono text-sm">{run.name}</p>
+    <div
+      className="tv-details"
+      style={{
+        ["--details-accent" as string]: `var(--type-${run.run_type}, var(--ink))`,
+      }}
+    >
+      <header className="tv-details-header">
+        <p className="tv-details-title">{run.name}</p>
         <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-ink-muted">
-          <Field label="type" value={run.run_type} />
+          <Field label="type" value={run.run_type} accent />
           <Field label="status" value={effectiveStatus(run)} />
           <Field label="duration" value={formatDuration(runDuration(run))} />
           <Field label="tokens" value={formatTokens(run.total_tokens)} />
@@ -48,7 +53,7 @@ export function RunDetailsPanel({
         </dl>
       </header>
 
-      <div className="space-y-5 p-4">
+      <div className="tv-details-body">
         {run.error && <ErrorDisplay error={run.error} />}
 
         {content.status === "loading" && (
@@ -83,13 +88,13 @@ export function RunDetailsPanel({
 
         {content.status === "success" && (
           <>
-            <div className="flex gap-3 font-sans text-[11px]">
+            <div className="tv-view-toggle">
               {[false, true].map((raw) => (
                 <button
                   key={String(raw)}
                   type="button"
+                  aria-pressed={showRaw === raw}
                   onClick={() => setShowRaw(raw)}
-                  className={showRaw === raw ? "underline" : "text-ink-muted"}
                 >
                   {raw ? "raw json" : "formatted"}
                 </button>
@@ -119,11 +124,26 @@ export function RunDetailsPanel({
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+}) {
   return (
     <div className="min-w-0 basis-[calc(50%-0.5rem)]">
       <dt className="tv-label">{label}</dt>
-      <dd className="truncate font-mono text-ink" title={value}>
+      <dd
+        className={
+          accent
+            ? "truncate font-mono tv-details-type"
+            : "truncate font-mono text-ink"
+        }
+        title={value}
+      >
         {value}
       </dd>
     </div>

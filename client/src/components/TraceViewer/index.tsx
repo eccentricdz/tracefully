@@ -138,7 +138,7 @@ export function TraceViewer() {
 
 function SkeletonRows() {
   return (
-    <div className="space-y-1" aria-busy="true" aria-label="Loading trace">
+    <div className="space-y-1 pt-5" aria-busy="true" aria-label="Loading trace">
       {Array.from({ length: 12 }, (_, row) => (
         <div
           key={row}

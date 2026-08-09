@@ -17,19 +17,23 @@ shipped.
 
 ## Screenshots
 
-<!-- Drop the captures into docs/images/ using these filenames, then delete this comment. -->
+![The full viewer: trace summary, filter bar, indented run tree with a timing gutter, and the details panel](./docs/images/overview.png)
 
-![The full viewer: trace summary, filter bar, indented run tree with timing gutter, and the details panel](./docs/images/overview.png)
-_The whole viewer. The gutter on the right of the tree is scaled against the full trace, so the parallel retrievals and the one expensive model call are visible without selecting anything._
+Nothing is selected yet. The timing gutter on the right is already doing work: the three
+`retrieve_documents` bars in each group start at the same x, which is what parallelism looks
+like, and the final `ChatOpenAI` bar dwarfs everything else, which is where the tokens went.
 
-![The details panel showing a formatted message list for an llm run](./docs/images/details.png)
-_An `llm` payload. Messages and tool calls are rendered by shape rather than dumped as JSON; keys the renderers do not recognize fall through to a JSON view instead of being dropped._
+![The details panel showing a formatted system message for a selected ChatOpenAI run](./docs/images/details.png)
 
-![The tree filtered to a query, showing matched rows with their de-emphasized ancestors](./docs/images/filter.png)
-_Filtering keeps lineage. The matches are highlighted; the ancestors above them are kept for context and visually de-emphasized so the two are never confused._
+A selected `llm` run. The prompt is rendered as a message list by role rather than dumped as
+JSON, because the prompt *is* the thing you came to read. Keys the renderers do not recognize
+fall through to a JSON view instead of being dropped.
 
-![The details panel showing the muted no-payload-recorded message beside a run error](./docs/images/states.png)
-_The states the fixture barely exercises: a 404 read as "nothing was recorded" rather than as a failure, and a run-level error surfaced above the payload._
+![The tree filtered to VectorStore, showing nine matches in full colour with their ancestors greyed out](./docs/images/filter.png)
+
+Filtering preserves lineage. Nine runs match; their ancestors are kept so the matches stay
+located in the tree, and are greyed down to context so a breadcrumb is never mistaken for a
+hit. The count reads `9 of 49 match`.
 
 ---
 
@@ -191,18 +195,46 @@ fixture never exercises use small synthetic runs.
 
 ## How the untested states were verified
 
-Every run in this fixture succeeds and no payload request fails, so the error, pending and
-failure paths were verified against deliberately modified data and then reverted:
+Every run in this fixture succeeds, none is pending, and no payload request fails. Those paths
+are therefore built to the type contract rather than to the sample, and verified by
+deliberately breaking a run and then reverting it.
+
+Start with the state the fixture *does* produce, because it is the baseline the others have to
+look different from:
+
+![A run with no recorded payload, showing muted explanatory copy and no retry button](./docs/images/empty-state.png)
+
+**No payload recorded — the real fixture.** 46 of the 49 runs 404 from the content endpoint.
+That is a fact about the trace rather than a failure, so it gets muted explanatory copy and
+deliberately no retry button: there is nothing to retry.
+
+The next two are the same run with the fixture temporarily modified. **The fixture in this
+repo is untouched** — see the guard below.
+
+![The same run with an error injected: red status dot, the message above the payload area, and an error chip in the status filter](./docs/images/error-state.png)
+
+**A run that failed.** The status dot turns red, the message is surfaced above the payload
+area rather than buried inside it, and the status chips re-tally to `success 48` and
+`error 1`, so the filter can isolate the failure together with its lineage. Set this beside
+the empty state above: they look nothing alike, which is the whole point of separating them.
+
+![The same run left pending: an em-dash duration and a hatched bar running to the right edge of the gutter](./docs/images/pending-state.png)
+
+**A run still going.** With no `end_time` the duration reads `—` rather than `0ms`, and the
+timing bar is hatched and runs to the right edge of the gutter, because the end is unknown
+rather than now. The trace wall time is unchanged, since the envelope skips null end times.
+
+Two further states were verified the same way but are not pictured, because both are a
+full-pane message rather than something you can see in context:
 
 | State | How it was produced | Confirmed |
 | --- | --- | --- |
-| Run error | Set `status: "error"` and an error message on a retriever | The error-coloured status dot, the message above the payload, and an `error 1` filter chip that isolates the run with its lineage |
-| Pending run | Set `end_time: null` on the same run | Duration reads `—`, status reads pending, the timing bar renders hatched to the right edge, and the trace wall time is unchanged |
 | Payload request failed | Returned a 500 from the content route for one run id | The error treatment with a working retry, visually distinct from the 404 empty state |
-| API unreachable | Stopped the server, reloaded | "Could not load the trace" with a retry that recovers the tree after restart, without a page reload |
+| API unreachable | Stopped the server and reloaded | "Could not load the trace" with a retry that recovers the tree after the server restarts, with no page reload |
 
-The guard that the revert actually stuck is a test: the suite asserts that all 49 fixture runs
-are successful and that there are exactly 49 of them, so a leftover edit fails `yarn test`.
+**The guard that the revert actually stuck is a test.** The suite asserts that there are
+exactly 49 runs and that every one of them is successful, so any leftover edit to the fixture
+fails `yarn test`. It passes on this branch.
 
 ---
 

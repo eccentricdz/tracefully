@@ -64,7 +64,7 @@
   gap: 0.65rem 1rem; min-width: 0;
 }
 .tv-chip {
-  border-radius: 2px; padding: 0.2rem 0.55rem;
+  border-radius: 6px; padding: 0.3rem 0.7rem;
   border: 2px solid color-mix(in srgb, var(--chip-accent, var(--rule)) 40%, var(--rule));
   font: 11px ui-monospace, monospace; color: var(--ink-muted); background: var(--ground);
 }

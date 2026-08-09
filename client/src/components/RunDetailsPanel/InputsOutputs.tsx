@@ -37,11 +37,7 @@ function Section({ name, value }: { name: string; value: unknown }) {
     return <MessageList messages={normalizeGenerations(value)} />;
   if (name === "documents") return <DocumentList value={value} />;
   if (typeof value === "string") {
-    return (
-      <p className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">
-        {value}
-      </p>
-    );
+    return <p className="tv-msg-body">{value}</p>;
   }
   return <JsonView value={value} />;
 }

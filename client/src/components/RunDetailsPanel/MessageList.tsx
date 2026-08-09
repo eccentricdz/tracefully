@@ -16,21 +16,19 @@ export function MessageList({ messages }: { messages: NormalizedMessage[] }) {
           <p className="tv-label">{message.role}</p>
 
           {message.content ? (
-            <p className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">
-              {message.content}
-            </p>
+            <p className="tv-msg-body">{message.content}</p>
           ) : (
             // A tool-calling model reply carries no prose at all.
-            <p className="mt-1 font-sans text-[11px] italic text-ink-muted">
+            <p className="mt-1 font-sans text-xs italic text-ink-muted">
               No content — the model replied with a tool call.
             </p>
           )}
 
           {message.toolCalls.map((call, callIndex) => (
             <div key={callIndex} className="mt-2">
-              <p className="font-mono text-[11px]">
-                <span className="text-ink-muted">tool call </span>
-                {call.name}
+              <p className="tv-field">
+                <span className="tv-label">tool call</span>
+                <span className="tv-field-value">{call.name}</span>
               </p>
               <JsonView value={call.args} />
             </div>

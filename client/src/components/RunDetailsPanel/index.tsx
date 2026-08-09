@@ -39,7 +39,7 @@ export function RunDetailsPanel({
     >
       <header className="tv-details-header shrink-0">
         <p className="tv-details-title">{run.name}</p>
-        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-ink-muted">
+        <dl className="tv-fields">
           <Field label="type" value={run.run_type} accent />
           <Field label="status" value={effectiveStatus(run)} />
           <Field label="duration" value={formatDuration(runDuration(run))} />
@@ -111,14 +111,10 @@ function Field({
   accent?: boolean;
 }) {
   return (
-    <div className="min-w-0 basis-[calc(50%-0.5rem)]">
+    <div className="tv-field">
       <dt className="tv-label">{label}</dt>
       <dd
-        className={
-          accent
-            ? "truncate font-mono tv-details-type"
-            : "truncate font-mono text-ink"
-        }
+        className={accent ? "tv-field-value tv-details-type" : "tv-field-value"}
         title={value}
       >
         {value}

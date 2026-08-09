@@ -38,22 +38,18 @@ function Document({ document, index }: { document: unknown; index: number }) {
 
   return (
     <div className="tv-doc">
-      <p className="font-sans text-xs">{title}</p>
+      <p className="tv-doc-title">{title}</p>
       {source && (
         <a
           href={source}
           target="_blank"
           rel="noreferrer"
-          className="block truncate font-mono text-[10px] text-ink-muted underline"
+          className="mt-0.5 block truncate font-mono text-[10px] text-ink-muted underline"
         >
           {source}
         </a>
       )}
-      <p
-        className={`mt-1 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed ${
-          expanded ? "" : "line-clamp-3"
-        }`}
-      >
+      <p className={`tv-msg-body mt-1.5 ${expanded ? "" : "line-clamp-3"}`}>
         {content}
       </p>
       <button

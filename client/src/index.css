@@ -16,8 +16,8 @@
   --type-retriever: #8a6d1f;
   --type-parser: #5f7a5f;
 
-  --row-height: 26px;
-  --indent-step: 14px;
+  --row-height: 32px;
+  --indent-step: 16px;
 }
 
 @layer base {
@@ -50,6 +50,57 @@
   align-items: stretch;
   column-gap: 0.75rem;
   min-width: 0;
+  padding: 0 0.25rem 0 0.5rem;
+}
+
+/* Section bands — each chrome strip has its own weight so the eye can land. */
+.tv-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--rule);
+}
+.tv-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 3px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.tv-toolbar-btn:hover {
+  background: var(--tint-weak);
+  color: var(--ink);
+}
+.tv-colhead {
+  flex-shrink: 0;
+  background: var(--tint-weak);
+  border-bottom: 1px solid var(--rule);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.tv-colhead .tv-num {
+  font-size: inherit;
+  color: inherit;
+}
+.tv-section-label {
+  margin-bottom: 0.75rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .tv-row {
@@ -81,11 +132,13 @@
   border-left: 1px solid var(--rule);
 }
 .tv-toggle {
+  display: flex;
   flex: none;
-  width: 16px;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  margin-right: 0.25rem;
   color: var(--ink-muted);
-  font-size: 10px;
-  line-height: 1;
 }
 .tv-name {
   display: flex;

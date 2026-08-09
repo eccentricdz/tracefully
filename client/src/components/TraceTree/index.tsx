@@ -27,7 +27,7 @@ export function TraceTree({
 }: TraceTreeProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="tv-grid shrink-0 border-b border-rule pb-2 font-sans text-[10px] uppercase tracking-wide text-ink-muted">
+      <div className="tv-grid tv-colhead">
         {COLUMNS.map((column) => (
           <div
             key={column.key}

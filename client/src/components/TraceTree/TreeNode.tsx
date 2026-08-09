@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import {
   formatCost,
@@ -59,7 +60,11 @@ export function TreeNode({
             onClick={() => onToggle(run.id)}
             aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${run.name}`}
           >
-            {isCollapsed ? "▸" : "▾"}
+            <ChevronRight
+              className={cn("size-4", !isCollapsed && "rotate-90")}
+              strokeWidth={2}
+              aria-hidden
+            />
           </button>
         ) : (
           // Holds the toggle's width so leaf names stay on the depth grid.

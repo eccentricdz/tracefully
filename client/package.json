@@ -1,5 +1,5 @@
 {
-  "name": "langsmith-annotations-client",
+  "name": "trace-viewer-client",
   "private": true,
   "version": "0.0.0",
   "type": "module",

@@ -45,7 +45,7 @@
 .tv-filter-search {
   display: flex; align-items: center; gap: 0.5rem;
   padding: 0.5rem 0.65rem; border: 1px solid var(--rule);
-  border-radius: 2px; background: var(--ground);
+  border-radius: 2px; background: var(--tint-weak);
 }
 .tv-filter-search:focus-within { border-color: var(--ink); }
 .tv-filter-input {

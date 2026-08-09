@@ -1,4 +1,3 @@
-import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRunContent } from "../../hooks/useRunContent";
 import { useTraceTree } from "../../hooks/useTraceTree";
@@ -81,7 +80,7 @@ export function TraceViewer() {
 
   return (
     <div className="flex h-full min-h-0">
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-3">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-5">
         <FilterBar
           runs={runs}
           filters={filters}
@@ -89,28 +88,9 @@ export function TraceViewer() {
           onClear={clearFilters}
           matchCount={filtered.matchedIds.size}
           isActive={active}
+          onExpandAll={() => setCollapsedIds(new Set())}
+          onCollapseAll={() => setCollapsedIds(new Set(collapsibleIds(roots)))}
         />
-
-        {!active && (
-          <div className="tv-toolbar">
-            <button
-              type="button"
-              className="tv-toolbar-btn"
-              onClick={() => setCollapsedIds(new Set())}
-            >
-              <ChevronsUpDown className="size-3.5" strokeWidth={2} aria-hidden />
-              expand all
-            </button>
-            <button
-              type="button"
-              className="tv-toolbar-btn"
-              onClick={() => setCollapsedIds(new Set(collapsibleIds(roots)))}
-            >
-              <ChevronsDownUp className="size-3.5" strokeWidth={2} aria-hidden />
-              collapse all
-            </button>
-          </div>
-        )}
 
         {rows.length === 0 ? (
           <div className="border border-rule p-6 font-sans text-sm">
@@ -130,7 +110,7 @@ export function TraceViewer() {
         )}
       </section>
 
-      <aside className="tv-pane flex w-[26rem] shrink-0 flex-col overflow-auto border-l border-rule px-6 pt-3 pb-6">
+      <aside className="tv-pane flex w-[26rem] shrink-0 flex-col overflow-auto border-l border-rule px-6 pt-5 pb-6">
         <p className="tv-section-label shrink-0">details</p>
         <RunDetailsPanel
           run={selectedRun}

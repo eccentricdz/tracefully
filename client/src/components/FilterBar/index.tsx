@@ -1,3 +1,9 @@
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  ListFilter,
+  Search,
+} from "lucide-react";
 import { effectiveStatus } from "../../lib/metrics";
 import type { FilterState, RunNode } from "../../types";
 
@@ -8,6 +14,8 @@ interface FilterBarProps {
   onClear: () => void;
   matchCount: number;
   isActive: boolean;
+  onExpandAll?: () => void;
+  onCollapseAll?: () => void;
 }
 
 function tally(values: string[]): [string, number][] {
@@ -28,8 +36,8 @@ function Group({
   onToggle: (value: string) => void;
 }) {
   return (
-    <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="tv-label float-left mr-2">{legend}</legend>
+    <fieldset className="flex flex-wrap items-center gap-1.5">
+      <legend className="tv-label float-left mr-1.5">{legend}</legend>
       {options.map(([value, count]) => (
         <button
           key={value}
@@ -37,8 +45,15 @@ function Group({
           aria-pressed={selected.includes(value)}
           onClick={() => onToggle(value)}
           className="tv-chip"
+          style={
+            legend === "type"
+              ? {
+                  ["--chip-accent" as string]: `var(--type-${value}, var(--ink))`,
+                }
+              : undefined
+          }
         >
-          {value} <span className="text-ink-muted">{count}</span>
+          {value} <span>{count}</span>
         </button>
       ))}
     </fieldset>
@@ -52,6 +67,8 @@ export function FilterBar({
   onClear,
   matchCount,
   isActive,
+  onExpandAll,
+  onCollapseAll,
 }: FilterBarProps) {
   const toggle = (key: "runTypes" | "statuses", value: string) =>
     onChange({
@@ -63,39 +80,85 @@ export function FilterBar({
 
   return (
     <div className="tv-filter">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+      <div className="tv-filter-search">
+        <Search
+          className="size-3.5 shrink-0 text-ink-muted"
+          strokeWidth={2}
+          aria-hidden
+        />
         <input
           type="search"
           value={filters.query}
           onChange={(e) => onChange({ ...filters, query: e.target.value })}
-          placeholder="filter by name"
+          placeholder="Filter by name…"
           aria-label="Filter runs by name"
           className="tv-filter-input"
         />
-        <span className="font-sans text-[11px] text-ink-muted">
+        <span className="shrink-0 font-sans text-[11px] text-ink-muted">
           {isActive
-            ? `${matchCount} of ${runs.length} runs match`
+            ? `${matchCount} of ${runs.length} match`
             : `${runs.length} runs`}
         </span>
         {isActive && (
-          <button type="button" className="font-sans text-[11px] underline" onClick={onClear}>
+          <button
+            type="button"
+            className="shrink-0 font-sans text-[11px] underline"
+            onClick={onClear}
+          >
             clear
           </button>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <Group
-          legend="type"
-          options={tally(runs.map((run) => run.run_type))}
-          selected={filters.runTypes}
-          onToggle={(value) => toggle("runTypes", value)}
-        />
-        <Group
-          legend="status"
-          options={tally(runs.map(effectiveStatus))}
-          selected={filters.statuses}
-          onToggle={(value) => toggle("statuses", value)}
-        />
+
+      <div className="tv-filter-row">
+        <div className="tv-filter-chips">
+          <ListFilter
+            className="size-3.5 shrink-0 text-ink-muted"
+            strokeWidth={2}
+            aria-hidden
+          />
+          <Group
+            legend="type"
+            options={tally(runs.map((run) => run.run_type))}
+            selected={filters.runTypes}
+            onToggle={(value) => toggle("runTypes", value)}
+          />
+          <Group
+            legend="status"
+            options={tally(runs.map(effectiveStatus))}
+            selected={filters.statuses}
+            onToggle={(value) => toggle("statuses", value)}
+          />
+        </div>
+
+        {!isActive && onExpandAll && onCollapseAll && (
+          <div className="tv-toolbar">
+            <button
+              type="button"
+              className="tv-toolbar-btn"
+              onClick={onExpandAll}
+            >
+              <ChevronsUpDown
+                className="size-3.5"
+                strokeWidth={2}
+                aria-hidden
+              />
+              expand all
+            </button>
+            <button
+              type="button"
+              className="tv-toolbar-btn"
+              onClick={onCollapseAll}
+            >
+              <ChevronsDownUp
+                className="size-3.5"
+                strokeWidth={2}
+                aria-hidden
+              />
+              collapse all
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

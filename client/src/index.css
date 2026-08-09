@@ -21,6 +21,11 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
   body {
     background: var(--ground);
     color: var(--ink);
@@ -29,17 +34,23 @@
   * {
     font-variant-numeric: tabular-nums;
   }
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pulse {
+      animation: none;
+    }
+  }
 }
 
-/* One grid template, repeated per row, so columns line up without subgrid. */
+/* Fixed-basis metric cells; name caps; gutter absorbs leftover width. */
 .tv-grid {
-  display: grid;
-  grid-template-columns: minmax(10rem, 1fr) 4.5rem 4.5rem 5.5rem minmax(
-      5rem,
-      11rem
-    );
+  display: flex;
   align-items: stretch;
   column-gap: 0.75rem;
+  min-width: 0;
 }
 
 .tv-row {
@@ -61,6 +72,8 @@
 .tv-name-cell {
   display: flex;
   align-items: stretch;
+  flex: 1 1 10rem;
+  max-width: 28rem;
   min-width: 0;
 }
 .tv-indent {
@@ -78,6 +91,7 @@
 .tv-name {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
   gap: 0.5rem;
   min-width: 0;
   text-align: left;
@@ -90,10 +104,14 @@
 
 .tv-num {
   display: flex;
+  flex: 0 0 4.5rem;
   align-items: center;
   justify-content: flex-end;
   font-size: 11px;
   color: var(--ink-muted);
+}
+.tv-grid > .tv-num:nth-child(4) {
+  flex: 0 0 5.5rem;
 }
 
 .tv-status {
@@ -115,10 +133,13 @@
 /* Bars are scaled against the whole-trace envelope, so position is meaningful. */
 .tv-gutter {
   position: relative;
+  flex: 1 1 5rem;
   align-self: center;
+  min-width: 5rem;
   height: var(--row-height);
 }
-.tv-gutter::before {
+/* Baseline only on data rows — the header reuses .tv-gutter for column width. */
+.tv-row .tv-gutter::before {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -141,7 +162,10 @@
   );
 }
 
-.tv-scroll {
-  overflow: auto;
+/* Pane scroll: inset for overlay scrollbars; bottom air so the last row clears. */
+.tv-pane {
+  padding: 0.75rem 0.75rem 1.5rem;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
 }

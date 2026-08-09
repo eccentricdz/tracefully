@@ -15,6 +15,7 @@ interface TreeNodeProps {
   row: VisibleRow;
   envelope: TimeEnvelope;
   isSelected: boolean;
+  isUnderSelection: boolean;
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
 }
@@ -22,11 +23,7 @@ interface TreeNodeProps {
 // Renders a row that was already resolved: filtering, ordering, depth and
 // expansion are decided upstream, so nothing here traverses the tree.
 export function TreeNode({
-  row,
-  envelope,
-  isSelected,
-  onSelect,
-  onToggle,
+  row, envelope, isSelected, isUnderSelection, onSelect, onToggle,
 }: TreeNodeProps) {
   const { run, depth, hasChildren, isCollapsed, isContextOnly } = row;
 
@@ -36,9 +33,11 @@ export function TreeNode({
       aria-level={depth + 1}
       aria-selected={isSelected}
       aria-expanded={hasChildren ? !isCollapsed : undefined}
+      onClick={() => onSelect(run.id)}
       className={cn(
         "tv-grid tv-row",
         isSelected && "tv-row-selected",
+        isUnderSelection && "tv-row-branch",
         isContextOnly && "tv-row-context",
       )}
       style={
@@ -59,7 +58,10 @@ export function TreeNode({
           <button
             type="button"
             className="tv-toggle"
-            onClick={() => onToggle(run.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggle(run.id);
+            }}
             aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${run.name}`}
           >
             <ChevronRight
@@ -73,11 +75,7 @@ export function TreeNode({
           <span className="tv-toggle" aria-hidden="true" />
         )}
 
-        <button
-          type="button"
-          className="tv-name"
-          onClick={() => onSelect(run.id)}
-        >
+        <button type="button" className="tv-name">
           <StatusDot run={run} />
           <span className="tv-name-text font-mono text-xs">{run.name}</span>
           <RunTypeBadge runType={run.run_type} isSelected={isSelected} />

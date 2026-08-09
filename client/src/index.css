@@ -104,12 +104,14 @@
 }
 .tv-colhead .tv-num { font-size: inherit; color: inherit; }
 
-.tv-row { min-height: var(--row-height); border-bottom: 1px solid var(--rule); }
-.tv-row:hover:not(.tv-row-selected) { background: var(--tint-weak); }
+.tv-row { min-height: var(--row-height); border-bottom: 1px solid var(--rule); cursor: pointer; }
+.tv-row:hover:not(.tv-row-selected):not(.tv-row-branch) { background: var(--tint-weak); }
 .tv-row-selected {
   background: var(--tint);
+  border-bottom-color: color-mix(in srgb, var(--ink) 16%, transparent);
   box-shadow: inset 4px 0 0 var(--row-accent, var(--ink));
 }
+.tv-row-branch { background: var(--tint-strong); border-bottom-color: color-mix(in srgb, var(--ink) 16%, transparent); }
 /* Ancestors kept only for context during a filter, never confused with a match. */
 .tv-row-context { opacity: 0.32; filter: saturate(0.2); }
 

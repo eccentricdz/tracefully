@@ -53,6 +53,7 @@ export function TraceTree({
             row={row}
             envelope={envelope}
             isSelected={row.run.id === selectedId}
+            isUnderSelection={!!selectedId && row.run.parent_run_ids.includes(selectedId)}
             onSelect={onSelect}
             onToggle={onToggle}
           />

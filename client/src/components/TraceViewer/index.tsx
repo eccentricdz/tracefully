@@ -8,7 +8,6 @@ import type { RunNode } from "../../types";
 import { RunDetailsPanel } from "../RunDetailsPanel";
 import { TraceTree } from "../TraceTree";
 
-// Hoisted so the pre-success identity is stable and the memos below run once.
 const NO_RUNS: RunNode[] = [];
 
 export function TraceViewer() {
@@ -100,7 +99,6 @@ export function TraceViewer() {
   );
 }
 
-/** The API delays every response by a second, so the skeleton is always seen. */
 function SkeletonRows() {
   return (
     <div className="space-y-1" aria-busy="true" aria-label="Loading trace">

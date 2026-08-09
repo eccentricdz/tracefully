@@ -38,6 +38,13 @@ export function TreeNode({
         isSelected && "tv-row-selected",
         isContextOnly && "tv-row-context",
       )}
+      style={
+        isSelected
+          ? {
+              ["--row-accent" as string]: `var(--type-${run.run_type}, var(--ink))`,
+            }
+          : undefined
+      }
     >
       <div className="tv-name-cell">
         {/* One hairline guide per level, so nesting reads as a rule. */}

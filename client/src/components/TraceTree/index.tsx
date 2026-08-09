@@ -25,8 +25,6 @@ export function TraceTree({
   onSelect,
   onToggle,
 }: TraceTreeProps) {
-  // Header sits outside the scrollport so rows cannot paint through it —
-  // sticky + bg was still bleeding under the labels on scroll.
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="tv-grid shrink-0 border-b border-rule pb-2 font-sans text-[10px] uppercase tracking-wide text-ink-muted">

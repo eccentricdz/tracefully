@@ -6,9 +6,6 @@ interface RunDetailsPanelProps {
   onRetry: () => void;
 }
 
-// `onRetry` is declared but not destructured: Task 7 owns the retry affordance,
-// and a parameter accepted only to be voided is a line the compiler writes, not
-// the design.
 export function RunDetailsPanel({ run, content }: RunDetailsPanelProps) {
   if (!run)
     return (

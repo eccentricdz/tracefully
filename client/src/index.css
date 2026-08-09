@@ -45,7 +45,6 @@
   }
 }
 
-/* Fixed-basis metric cells; name caps; gutter absorbs leftover width. */
 .tv-grid {
   display: flex;
   align-items: stretch;
@@ -62,7 +61,7 @@
 }
 .tv-row-selected {
   background: var(--tint);
-  box-shadow: inset 2px 0 0 var(--ink);
+  box-shadow: inset 4px 0 0 var(--row-accent, var(--ink));
 }
 /* Ancestors kept only for context during a filter, never confused with a match. */
 .tv-row-context {
@@ -130,8 +129,6 @@
   background: var(--type-retriever);
 }
 
-/* Flex grow only — height/centering are row concerns so the header label
-   can share a baseline with the metric columns. */
 .tv-gutter {
   position: relative;
   display: flex;
@@ -166,8 +163,6 @@
   );
 }
 
-/* Scrollport chrome only — padding belongs on the pane, not here, so the
-   bar can sit flush against a pane edge (the tree/details divider). */
 .tv-pane {
   overscroll-behavior: contain;
   scrollbar-width: thin;

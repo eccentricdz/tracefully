@@ -9,6 +9,7 @@ import {
 } from "../../lib/metrics";
 import type { VisibleRow } from "../../types";
 import { RunTypeBadge, StatusDot } from "./RunTypeBadge";
+import { TimingBar } from "./TimingBar";
 
 interface TreeNodeProps {
   row: VisibleRow;
@@ -22,6 +23,7 @@ interface TreeNodeProps {
 // expansion are decided upstream, so nothing here traverses the tree.
 export function TreeNode({
   row,
+  envelope,
   isSelected,
   onSelect,
   onToggle,
@@ -85,7 +87,7 @@ export function TreeNode({
       <div className="tv-num font-mono">{formatDuration(runDuration(run))}</div>
       <div className="tv-num font-mono">{formatTokens(run.total_tokens)}</div>
       <div className="tv-num font-mono">{formatCost(run.total_cost)}</div>
-      <div className="tv-gutter" />
+      <TimingBar run={run} envelope={envelope} />
     </div>
   );
 }

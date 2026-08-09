@@ -8,7 +8,9 @@ export default {
         ink: "var(--ink)",
         "ink-muted": "var(--ink-muted)",
         rule: "var(--rule)",
+        "tint-weak": "var(--tint-weak)",
         tint: "var(--tint)",
+        "tint-strong": "var(--tint-strong)",
         fail: "var(--error)",
       },
       fontFamily: {

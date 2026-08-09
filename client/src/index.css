@@ -7,8 +7,10 @@
   --ink: #1c1b19;
   --ink-muted: #6b6862;
   --rule: #e5e2dc;
+  /* Warm paper ladder: canvas → recess → selection (PRD) → chrome. */
+  --tint-weak: #f5f2e9;
   --tint: #f4f1e8;
-  --tint-weak: #f8f6f0;
+  --tint-strong: #ebe4d2;
   --error: #a03a2e;
   --type-chain: #2f6285;
   --type-llm: #7347a6;
@@ -26,7 +28,7 @@
 
 .tv-masthead {
   flex-shrink: 0; padding: 1.25rem 1.5rem 1.1rem;
-  background: var(--tint); border-bottom: 1px solid var(--ink);
+  background: var(--tint-strong); border-bottom: 1px solid var(--ink);
 }
 .tv-masthead h1 {
   font: 600 1.5rem/1 ui-monospace, monospace;
@@ -94,7 +96,7 @@
 .tv-colhead { color: var(--ink-muted); }
 .tv-section-label { margin-bottom: 0.75rem; }
 .tv-colhead {
-  flex-shrink: 0; padding: 0.5rem 0; background: var(--tint-weak);
+  flex-shrink: 0; padding: 0.5rem 0; background: var(--tint-strong);
   border-bottom: 1px solid var(--rule);
 }
 .tv-colhead .tv-num { font-size: inherit; color: inherit; }

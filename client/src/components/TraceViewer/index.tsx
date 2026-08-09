@@ -121,13 +121,15 @@ export function TraceViewer() {
           )}
         </section>
 
-        <aside className="tv-pane flex w-[26rem] shrink-0 flex-col overflow-auto border-l border-rule px-6 pt-4 pb-6">
+        <aside className="flex w-[26rem] shrink-0 flex-col overflow-hidden border-l border-rule bg-ground px-6 pt-4 pb-6">
           <p className="tv-section-label shrink-0">details</p>
-          <RunDetailsPanel
-            run={selectedRun}
-            content={content.state}
-            onRetry={content.retry}
-          />
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <RunDetailsPanel
+              run={selectedRun}
+              content={content.state}
+              onRetry={content.retry}
+            />
+          </div>
         </aside>
       </div>
     </div>

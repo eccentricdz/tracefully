@@ -138,13 +138,15 @@
 .tv-gutter {
   position: relative; display: flex; flex: 1 1 5rem; align-items: center;
   min-width: 5rem;
+}
+.tv-row .tv-gutter {
+  align-self: center; height: var(--row-height);
   background-image: repeating-linear-gradient(
     to right, transparent 0, transparent calc(25% - 0.5px),
     color-mix(in srgb, var(--rule) 70%, var(--ink-muted)) 25%,
     transparent calc(25% + 0.5px)
   );
 }
-.tv-row .tv-gutter { align-self: center; height: var(--row-height); }
 .tv-row .tv-gutter::before {
   content: ""; position: absolute; inset-inline: 0; top: 50%;
   border-top: 1px solid var(--rule);

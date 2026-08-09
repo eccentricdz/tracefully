@@ -14,7 +14,7 @@ export function TraceSummary({ runs }: { runs: RunNode[] }) {
   const totals = rollup(runs);
 
   return (
-    <section className="shrink-0 border-b border-rule pb-4 pt-5">
+    <section className="shrink-0 border-b border-rule bg-ground pb-4 pt-5">
       <dl className="flex flex-wrap gap-x-8 gap-y-3">
         <Stat label="runs" value={String(totals.runCount)} />
         <Stat label="wall time" value={formatDuration(envelope.durationMs)} />

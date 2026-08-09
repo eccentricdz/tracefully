@@ -22,7 +22,7 @@ export function RunDetailsPanel({
 }: RunDetailsPanelProps) {
   if (!run || !content) {
     return (
-      <div className="tv-details p-6">
+      <div className="tv-details h-full p-6">
         <p className="font-sans text-sm text-ink-muted">
           Select a run to read its inputs and outputs.
         </p>
@@ -32,12 +32,12 @@ export function RunDetailsPanel({
 
   return (
     <div
-      className="tv-details"
+      className="tv-details flex h-full min-h-0 flex-col overflow-hidden"
       style={{
         ["--details-accent" as string]: `var(--type-${run.run_type}, var(--ink))`,
       }}
     >
-      <header className="tv-details-header">
+      <header className="tv-details-header shrink-0">
         <p className="tv-details-title">{run.name}</p>
         <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-sans text-[11px] text-ink-muted">
           <Field label="type" value={run.run_type} accent />
@@ -49,7 +49,7 @@ export function RunDetailsPanel({
         </dl>
       </header>
 
-      <div className="tv-details-body">
+      <div className="tv-details-body min-h-0 flex-1 overflow-auto">
         {run.error && <ErrorDisplay error={run.error} />}
 
         {content.status === "loading" && (

@@ -45,7 +45,7 @@ export function TraceTree({
       <div
         role="tree"
         aria-label="Trace runs"
-        className="tv-pane min-h-0 flex-1 overflow-auto pb-6"
+        className="min-h-0 flex-1 overflow-auto pb-6"
       >
         {rows.map((row) => (
           <TreeNode

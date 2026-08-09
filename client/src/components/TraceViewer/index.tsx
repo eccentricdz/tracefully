@@ -121,7 +121,7 @@ export function TraceViewer() {
           )}
         </section>
 
-        <aside className="flex w-[26rem] shrink-0 flex-col overflow-hidden border-l border-rule bg-ground px-6 pt-4 pb-6">
+        <aside className="flex w-[26rem] shrink-0 flex-col overflow-hidden border-l border-rule bg-tint-weak px-6 pt-4 pb-6">
           <p className="tv-section-label shrink-0">details</p>
           <div className="min-h-0 flex-1 overflow-hidden">
             <RunDetailsPanel

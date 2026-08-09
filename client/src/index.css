@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --ground: #fbfaf7;
-  --ink: #1c1b19;
-  --ink-muted: #6b6862;
-  --rule: #e5e2dc;
-  /* Warm paper ladder: canvas → recess → selection (PRD) → chrome. */
-  --tint-weak: #f5f2e9;
-  --tint: #f4f1e8;
-  --tint-strong: #ebe4d2;
-  --error: #a03a2e;
-  --type-chain: #2f6285;
-  --type-llm: #7347a6;
-  --type-retriever: #7a6418;
-  --type-parser: #3f6f5a;
+  --ground: #09090b;
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --rule: #27272a;
+  /* Cool zinc ladder: canvas → panel → chrome → content. Hue is categorical only. */
+  --tint-weak: #16161a;
+  --tint: #2c2c34;
+  --tint-strong: #25252b;
+  --error: #f87171;
+  --type-chain: #60a5fa;
+  --type-llm: #c084fc;
+  --type-retriever: #fbbf24;
+  --type-parser: #34d399;
   --row-height: 32px;
   --indent-step: 16px;
 }
@@ -66,7 +66,7 @@
 }
 .tv-chip {
   border-radius: 999px; padding: 0.3rem 0.75rem;
-  border: 2px solid color-mix(in srgb, var(--chip-accent, var(--rule)) 40%, var(--rule));
+  border: 1px solid color-mix(in srgb, var(--chip-accent, var(--rule)) 40%, var(--rule));
   font: 11px ui-monospace, monospace; color: var(--ink-muted); background: var(--ground);
 }
 .tv-chip:hover { color: var(--ink); }
@@ -102,7 +102,7 @@
 .tv-colhead .tv-num { font-size: inherit; color: inherit; }
 
 .tv-row { min-height: var(--row-height); border-bottom: 1px solid var(--rule); }
-.tv-row:hover { background: var(--tint-weak); }
+.tv-row:hover:not(.tv-row-selected) { background: var(--tint-weak); }
 .tv-row-selected {
   background: var(--tint);
   box-shadow: inset 4px 0 0 var(--row-accent, var(--ink));
@@ -167,7 +167,7 @@
 
 .tv-details { border: 1px solid var(--rule); }
 .tv-details-header {
-  padding: 1rem; background: var(--tint-weak); border-bottom: 1px solid var(--rule);
+  padding: 1rem; background: var(--tint-strong); border-bottom: 1px solid var(--rule);
   box-shadow: inset 4px 0 0 var(--details-accent, var(--ink));
 }
 .tv-details-title {
@@ -199,7 +199,7 @@
 }
 .tv-msg,
 .tv-doc {
-  padding: 0.625rem 0.75rem; background: var(--tint-weak);
+  padding: 0.625rem 0.75rem; background: var(--tint);
   border-left: 2px solid var(--rule);
 }
 .tv-msg .tv-label { margin-bottom: 0.35rem; }

@@ -26,7 +26,7 @@ like, and the final `ChatOpenAI` bar dwarfs everything else, which is where the 
 ![The details panel showing a formatted system message for a selected ChatOpenAI run](./docs/images/details.png)
 
 A selected `llm` run. The prompt is rendered as a message list by role rather than dumped as
-JSON, because the prompt *is* the thing you came to read. Keys the renderers do not recognize
+JSON, because the prompt _is_ the thing you came to read. Keys the renderers do not recognize
 fall through to a JSON view instead of being dropped.
 
 ![The tree filtered to VectorStore, showing nine matches in full colour with their ancestors greyed out](./docs/images/filter.png)
@@ -72,12 +72,12 @@ All four pass on this branch. `yarn test:watch` runs vitest in watch mode.
 
 ### The four required features
 
-| # | Requirement | How it works |
-| --- | --- | --- |
-| 1 | **Tree visualization** — names, types, parent/child, status, cost, tokens | `buildTree` derives the hierarchy from `parent_run_id`. Every row carries a status dot, a run-type label, duration, tokens and cost. |
-| 2 | **Interactive navigation** — expand/collapse, click to select | Per-node collapse plus expand-all / collapse-all. The whole row is the click target, and the selected run is written to the URL as `?run=<id>`. |
-| 3 | **Run details panel** — formatted inputs and outputs, error handling | Payloads render by shape: documents for retrievers, messages and tool calls for model calls, graph state for chains, raw JSON for anything unrecognized. Run-level errors render above the payload. |
-| 4 | **Search and filter** — by name, run type, status | One filter bar composing a text query with type and status toggles. Options and counts are derived from the data, so an empty result reads as data rather than as a broken control. |
+| #   | Requirement                                                               | How it works                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Tree visualization** — names, types, parent/child, status, cost, tokens | `buildTree` derives the hierarchy from `parent_run_id`. Every row carries a status dot, a run-type label, duration, tokens and cost.                                                                |
+| 2   | **Interactive navigation** — expand/collapse, click to select             | Per-node collapse plus expand-all / collapse-all. The whole row is the click target, and the selected run is written to the URL as `?run=<id>`.                                                     |
+| 3   | **Run details panel** — formatted inputs and outputs, error handling      | Payloads render by shape: documents for retrievers, messages and tool calls for model calls, graph state for chains, raw JSON for anything unrecognized. Run-level errors render above the payload. |
+| 4   | **Search and filter** — by name, run type, status                         | One filter bar composing a text query with type and status toggles. Options and counts are derived from the data, so an empty result reads as data rather than as a broken control.                 |
 
 ### Two things beyond the requirements
 
@@ -104,8 +104,8 @@ front rather than left to be discovered by scrolling.
 Most of the work here is in cases the fixture never produces.
 
 **A 404 is an empty state, not an error.** Only three of the 49 runs have a payload; the rest
-return 404 from the content endpoint. That means *no payload was recorded*, which is a
-different fact from *something broke*, and the two get visibly different treatments — muted
+return 404 from the content endpoint. That means _no payload was recorded_, which is a
+different fact from _something broke_, and the two get visibly different treatments — muted
 explanatory copy with no retry, versus an error in the error colour with a working **Try
 again**. Collapsing them into one message would throw away real information about the trace.
 
@@ -138,16 +138,16 @@ and the payload cache all key on `id`.
 
 **Every state has a designed treatment**, including the ones the fixture cannot produce:
 
-| Surface | State | Treatment |
-| --- | --- | --- |
-| Tree | Loading | Skeleton rows — the API delays responses by a second by design |
-| Tree | Fetch failed | Message with a working retry |
-| Tree | No matches | Empty state with a control to clear the filters |
-| Details | Nothing selected | Prompt to select a run |
-| Details | Loading | Skeleton; cached runs reopen with no flash |
-| Details | No payload recorded | Explains that payloads exist for only a few runs |
-| Details | Request failed | Error with retry, visually distinct from the above |
-| Details | Run has an error | Error display above the payload |
+| Surface | State               | Treatment                                                      |
+| ------- | ------------------- | -------------------------------------------------------------- |
+| Tree    | Loading             | Skeleton rows — the API delays responses by a second by design |
+| Tree    | Fetch failed        | Message with a working retry                                   |
+| Tree    | No matches          | Empty state with a control to clear the filters                |
+| Details | Nothing selected    | Prompt to select a run                                         |
+| Details | Loading             | Skeleton; cached runs reopen with no flash                     |
+| Details | No payload recorded | Explains that payloads exist for only a few runs               |
+| Details | Request failed      | Error with retry, visually distinct from the above             |
+| Details | Run has an error    | Error display above the payload                                |
 
 ---
 
@@ -156,12 +156,12 @@ and the payload cache all key on `id`.
 Verified against the running API rather than taken from the types. Each of these changed an
 implementation decision; the reasoning is in [`PRD.md`](./PRD.md) §4.
 
-| What the data says | What is actually true | Response |
-| --- | --- | --- |
-| The root run spans 6.29s | Its children start up to 8.51s **before** it, and one child ends after it. The true span is **14.80s**. The root's start and end are byte-identical to the final `ChatOpenAI` run — the only exact collision in the trace, so its window was copied from that leaf. | The time envelope is `min(start)`/`max(end)` across every run. Deriving it from the root would give children negative offsets and bars running off the left edge. |
-| The root reports 12,995 tokens and $0.005781 | Its descendants sum to **13,778** and **$0.006094**. Both figures are byte-identical to `respond`, the root's last child — so the root reports one branch's totals rather than all of them. See below. | Token and cost totals are summed from the `llm` runs, the only ones a model bills, rather than read off the parent. |
-| `RunContent` exists for every run | Only **3 of 49** run ids resolve; the rest 404. | A 404 is an empty state; a 5xx or a network failure is an error. See above. |
-| All 49 runs succeeded, none are pending | True of this fixture — but `end_time` is nullable and `status` admits `error` and `pending`. | Those paths are built to the type contract and verified against deliberately modified data. See below. |
+| What the data says                           | What is actually true                                                                                                                                                                                                                                               | Response                                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The root run spans 6.29s                     | Its children start up to 8.51s **before** it, and one child ends after it. The true span is **14.80s**. The root's start and end are byte-identical to the final `ChatOpenAI` run — the only exact collision in the trace, so its window was copied from that leaf. | The time envelope is `min(start)`/`max(end)` across every run. Deriving it from the root would give children negative offsets and bars running off the left edge. |
+| The root reports 12,995 tokens and $0.005781 | Its descendants sum to **13,778** and **$0.006094**. Both figures are byte-identical to `respond`, the root's last child — so the root reports one branch's totals rather than all of them. See below.                                                              | Token and cost totals are summed from the `llm` runs, the only ones a model bills, rather than read off the parent.                                               |
+| `RunContent` exists for every run            | Only **3 of 49** run ids resolve; the rest 404.                                                                                                                                                                                                                     | A 404 is an empty state; a 5xx or a network failure is an error. See above.                                                                                       |
+| All 49 runs succeeded, none are pending      | True of this fixture — but `end_time` is nullable and `status` admits `error` and `pending`.                                                                                                                                                                        | Those paths are built to the type contract and verified against deliberately modified data. See below.                                                            |
 
 ### The root's numbers all came from one branch
 
@@ -208,11 +208,11 @@ segment.
 The interesting decisions are all in pure functions, none of which need a component mounted to
 test.
 
-| File | What lives there |
-| --- | --- |
-| `client/src/lib/tree.ts` | `buildTree`, sibling ordering, `flattenVisible` |
+| File                        | What lives there                                                         |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `client/src/lib/tree.ts`    | `buildTree`, sibling ordering, `flattenVisible`                          |
 | `client/src/lib/metrics.ts` | The time envelope, token and cost rollups, `effectiveStatus`, formatters |
-| `client/src/lib/filter.ts` | `matchRun` and ancestor-preserving filtering |
+| `client/src/lib/filter.ts`  | `matchRun` and ancestor-preserving filtering                             |
 
 The tree is **flattened into an array of visible rows before render** rather than recursed
 through in JSX. Depth, expansion and filtering all become properties of a row, which keeps the
@@ -230,7 +230,7 @@ Every run in this fixture succeeds, none is pending, and no payload request fail
 are therefore built to the type contract rather than to the sample, and verified by
 deliberately breaking a run and then reverting it.
 
-Start with the state the fixture *does* produce, because it is the baseline the others have to
+Start with the state the fixture _does_ produce, because it is the baseline the others have to
 look different from:
 
 ![A run with no recorded payload, showing muted explanatory copy and no retry button](./docs/images/empty-state.png)
@@ -258,10 +258,10 @@ rather than now. The trace wall time is unchanged, since the envelope skips null
 Two further states were verified the same way but are not pictured, because both are a
 full-pane message rather than something you can see in context:
 
-| State | How it was produced | Confirmed |
-| --- | --- | --- |
-| Payload request failed | Returned a 500 from the content route for one run id | The error treatment with a working retry, visually distinct from the 404 empty state |
-| API unreachable | Stopped the server and reloaded | "Could not load the trace" with a retry that recovers the tree after the server restarts, with no page reload |
+| State                  | How it was produced                                  | Confirmed                                                                                                     |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Payload request failed | Returned a 500 from the content route for one run id | The error treatment with a working retry, visually distinct from the 404 empty state                          |
+| API unreachable        | Stopped the server and reloaded                      | "Could not load the trace" with a retry that recovers the tree after the server restarts, with no page reload |
 
 **The guard that the revert actually stuck is a test.** The suite asserts that there are
 exactly 49 runs and that every one of them is successful, so any leftover edit to the fixture
@@ -275,30 +275,30 @@ The brief asks for submissions under ~1500 lines total, excluding autogenerated 
 documentation. **This is over that guide.** The measured figure, as net added lines under
 `client/src` against the starter template:
 
-| Area | Lines |
-| --- | ---: |
-| `lib/` — tree, metrics, filter, api, helpers | 355 |
-| `components/RunDetailsPanel/` — the payload renderers and all five fetch states | 268 |
-| `index.css` — design tokens and the house rules Tailwind expresses poorly | 203 |
-| `components/TraceTree/` — rows, timing bar, type and status indicators | 193 |
-| `components/FilterBar/` | 165 |
-| `components/TraceViewer/` — composition root | 151 |
-| `components/TraceSummary/` | 35 |
-| `types/` | 30 |
-| `hooks/` — fetching, payload cache, URL state | 74 |
-| `App.tsx` — replaces more starter markup than it adds | −59 |
-| **Implementation** | **1415** |
-| Tests — three suites, 37 tests | 411 |
-| **Total** | **1826** |
+| Area                                                                            |    Lines |
+| ------------------------------------------------------------------------------- | -------: |
+| `lib/` — tree, metrics, filter, api, helpers                                    |      355 |
+| `components/RunDetailsPanel/` — the payload renderers and all five fetch states |      268 |
+| `index.css` — design tokens and the house rules Tailwind expresses poorly       |      203 |
+| `components/TraceTree/` — rows, timing bar, type and status indicators          |      193 |
+| `components/FilterBar/`                                                         |      165 |
+| `components/TraceViewer/` — composition root                                    |      151 |
+| `components/TraceSummary/`                                                      |       35 |
+| `types/`                                                                        |       30 |
+| `hooks/` — fetching, payload cache, URL state                                   |       74 |
+| `App.tsx` — replaces more starter markup than it adds                           |      −59 |
+| **Implementation**                                                              | **1415** |
+| Tests — three suites, 37 tests                                                  |      411 |
+| **Total**                                                                       | **1826** |
 
 Measured with `git diff --numstat main -- client/src`. The server fixture is untouched.
 
 **Why it is over, and what I would cut.** The brief excludes autogenerated files and
 documentation and nothing else, so tests count, and I am not going to argue otherwise —
-1,825 against ~1,500 is roughly 22% over.
+1,826 against ~1,500 is roughly 22% over.
 
 Two things account for almost all of it: the test suite, and the two features nobody asked
-for. Getting to ~1,500 would mean dropping the timing gutter and the trace summary *and* most
+for. Getting to ~1,500 would mean dropping the timing gutter and the trace summary _and_ most
 of the tests, and I decided that a viewer that cannot show concurrency, backed by no evidence
 that its ordering is correct, is a worse submission than one that is over the line. If the
 number were binding, that is also the order I would cut in: the trace summary first, then the
@@ -320,7 +320,7 @@ type. The dark palette keeps hue strictly categorical: chrome is neutral zinc, a
 ever means "this is a chain / an llm / a retriever / a parser / an error". It was a token-value
 change with no net implementation lines.
 
-**Filters are React state, not URL state.** PRD §6 says selection *and* filters live in the
+**Filters are React state, not URL state.** PRD §6 says selection _and_ filters live in the
 URL; only selection does, as `?run=<id>`. This was decided before the code was written rather
 than deleted afterwards. Linking someone to the run that failed is the workflow people
 actually have, while encoding filter lists costs comma-joined parsing and three more params
@@ -341,7 +341,7 @@ along with it rather than left computing on every render for nobody to read.
 **The raw JSON view is a fallback, not a toggle.** PRD requirement 5 promises it is "always
 available". In practice `JsonView` renders any key whose shape the dedicated renderers do not
 recognize, so nothing is ever hidden — but there is no control to see the raw form of a
-payload that *did* render, which is what the PRD implied. This is the one deviation I would
+payload that _did_ render, which is what the PRD implied. This is the one deviation I would
 undo first if given the lines back; it is a small component and a piece of local state.
 
 **No `ui/Tooltip.tsx`.** The PRD's architecture includes a Radix tooltip primitive; the timing

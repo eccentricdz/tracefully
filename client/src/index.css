@@ -54,6 +54,38 @@
 }
 
 /* Section bands — each chrome strip has its own weight so the eye can land. */
+.tv-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+.tv-filter-input {
+  min-width: 12rem;
+  flex: 1;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  padding-bottom: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+}
+.tv-filter-input::placeholder { color: var(--ink-muted); }
+.tv-filter-input:focus { border-color: var(--ink); outline: none; }
+.tv-chip {
+  border-radius: 2px;
+  border: 1px solid var(--rule);
+  padding: 0.125rem 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.tv-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--tint);
+  color: var(--ink);
+}
 .tv-toolbar {
   display: flex;
   flex-shrink: 0;
@@ -262,25 +294,6 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 1rem;
-}
-.tv-view-toggle {
-  display: flex;
-  gap: 0.25rem;
-}
-.tv-view-toggle button {
-  padding: 0.2rem 0.5rem;
-  border-radius: 3px;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-.tv-view-toggle button:hover {
-  background: var(--tint-weak);
-  color: var(--ink);
-}
-.tv-view-toggle button[aria-pressed="true"] {
-  background: var(--tint);
-  color: var(--ink);
 }
 .tv-io-label {
   display: flex;

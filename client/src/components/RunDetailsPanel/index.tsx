@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   effectiveStatus,
   formatCost,
@@ -9,7 +8,6 @@ import {
 import type { FetchState, RunContent, RunNode } from "../../types";
 import { ErrorDisplay } from "./ErrorDisplay";
 import { InputsOutputs } from "./InputsOutputs";
-import { JsonView } from "./JsonView";
 
 interface RunDetailsPanelProps {
   run: RunNode | null;
@@ -22,8 +20,6 @@ export function RunDetailsPanel({
   content,
   onRetry,
 }: RunDetailsPanelProps) {
-  const [showRaw, setShowRaw] = useState(false);
-
   if (!run || !content) {
     return (
       <div className="tv-details p-6">
@@ -88,35 +84,16 @@ export function RunDetailsPanel({
 
         {content.status === "success" && (
           <>
-            <div className="tv-view-toggle">
-              {[false, true].map((raw) => (
-                <button
-                  key={String(raw)}
-                  type="button"
-                  aria-pressed={showRaw === raw}
-                  onClick={() => setShowRaw(raw)}
-                >
-                  {raw ? "raw json" : "formatted"}
-                </button>
-              ))}
-            </div>
-
-            {showRaw ? (
-              <JsonView value={content.data} />
-            ) : (
-              <>
-                <InputsOutputs
-                  label="inputs"
-                  payload={content.data.inputs}
-                  runType={run.run_type}
-                />
-                <InputsOutputs
-                  label="outputs"
-                  payload={content.data.outputs}
-                  runType={run.run_type}
-                />
-              </>
-            )}
+            <InputsOutputs
+              label="inputs"
+              payload={content.data.inputs}
+              runType={run.run_type}
+            />
+            <InputsOutputs
+              label="outputs"
+              payload={content.data.outputs}
+              runType={run.run_type}
+            />
           </>
         )}
       </div>

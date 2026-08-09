@@ -95,7 +95,8 @@
 .tv-colhead { color: var(--ink-muted); }
 .tv-section-label { margin-bottom: 0.75rem; }
 .tv-colhead {
-  flex-shrink: 0; padding: 0.5rem 0; background: var(--tint-strong);
+  /* padding-block only — a padding shorthand here would zero the grid's inline inset. */
+  flex-shrink: 0; padding-block: 0.5rem; background: var(--tint-strong);
   border-bottom: 1px solid var(--rule);
 }
 .tv-colhead .tv-num { font-size: inherit; color: inherit; }

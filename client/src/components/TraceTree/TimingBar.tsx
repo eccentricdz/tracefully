@@ -38,7 +38,7 @@ export function TimingBar({
         style={{
           left: `${left}%`,
           width: `${width}%`,
-          background: `var(--type-${run.run_type}, var(--ink-muted))`,
+          ["--bar" as string]: `var(--type-${run.run_type}, var(--ink-muted))`,
         }}
       />
     </div>

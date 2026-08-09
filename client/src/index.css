@@ -11,10 +11,10 @@
   --tint-weak: #f8f6f0;
   --error: #a03a2e;
 
-  --type-chain: #3f6d8f;
-  --type-llm: #6b4f9e;
-  --type-retriever: #8a6d1f;
-  --type-parser: #5f7a5f;
+  --type-chain: #2f6285;
+  --type-llm: #7347a6;
+  --type-retriever: #7a6418;
+  --type-parser: #3f6f5a;
 
   --row-height: 32px;
   --indent-step: 16px;
@@ -195,6 +195,14 @@
   flex: 1 1 5rem;
   align-items: center;
   min-width: 5rem;
+  /* Faint 25% time ticks so start/end edges can be read against a shared x-grid. */
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(25% - 0.5px),
+    color-mix(in srgb, var(--rule) 70%, var(--ink-muted)) 25%,
+    transparent calc(25% + 0.5px)
+  );
 }
 .tv-row .tv-gutter {
   align-self: center;
@@ -211,9 +219,11 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  height: 6px;
+  height: 14px;
   min-width: 3px;
   border-radius: 2px;
+  background: color-mix(in srgb, var(--bar) 78%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bar) 40%, var(--ink));
 }
 .tv-bar-pending {
   background-image: repeating-linear-gradient(
